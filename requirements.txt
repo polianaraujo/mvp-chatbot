@@ -1,0 +1,7 @@
+agno
+google-genai
+streamlit
+python-dotenv
+sqlalchemy
+googlesearch-python
+pycountry

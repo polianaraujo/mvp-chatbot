@@ -1,0 +1,41 @@
+# Define a versão do Docker Compose. '3.8' é uma versão moderna e estável.
+# version: '3.8'
+
+# Bloco onde todos os nossos serviços (contêineres) são definidos.
+services:
+  # O nome do nosso serviço. Vamos chamá-lo de 'db'.
+  db:
+    # A imagem Docker que será usada. Usaremos a imagem oficial do PostgreSQL, versão 15.
+    # Usar uma versão específica é uma boa prática para evitar quebras inesperadas.
+    image: postgres:15
+
+    # Nome que o contêiner terá após ser criado. Facilita a identificação.
+    container_name: postgres_airbnb_db
+
+    # Variáveis de ambiente para configurar o PostgreSQL.
+    # ESSENCIAL: Altere a senha para algo mais seguro se for usar em outro lugar.
+    environment:
+      POSTGRES_USER: myuser                    # Nome do superusuário do banco
+      POSTGRES_PASSWORD: mypassword            # Senha do superusuário
+      POSTGRES_DB: airbnb_db                   # Nome do banco de dados que será criado inicialmente
+
+    # Mapeamento de portas. Essencial para acessar o banco de dados da sua máquina local.
+    # Mapeia a porta 5432 do seu computador (host) para a porta 5432 do contêiner.
+    ports:
+      - "5555:5432"
+
+    # Volumes para persistir dados e carregar o script de inicialização.
+    volumes:
+      # 1. Volume para os dados do banco (persistência):
+      #    Isso garante que, mesmo que você pare e remova o contêiner, os dados não sejam perdidos.
+      #    'postgres_data' é um "volume nomeado" gerenciado pelo Docker.
+      - postgres_data:/var/lib/postgresql/data
+
+      # 2. Volume para o script de inicialização (seu .sql):
+      #    Mapeia o arquivo 'schema_aluguel.sql' da sua pasta local para a pasta
+      #    de inicialização dentro do contêiner. O Postgres executará este script automaticamente.
+      - ./schema_aluguel_100.sql:/docker-entrypoint-initdb.d/init.sql
+
+# Definição do volume nomeado que usamos acima.
+volumes:
+  postgres_data:
